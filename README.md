@@ -1,106 +1,81 @@
-## Hi there 👋
+﻿# Quantum Cryptanalysis & Post-Quantum Hybrid Security
 
-================================================================================
-QUANTUM CRYPTANALYSIS & POST-QUANTUM HYBRID SECURITY RESEARCH
-Real Hardware Execution on IBM Quantum (Heron r2) + Agentic AI Orchestration
-================================================================================
+[![Python 3.12](https://shields.io)](https://python.org)
+[![Qiskit 2.x](https://shields.io)](https://ibm.com)
+[![IBM Quantum](https://shields.io)](https://ibm.com)
 
-OVERVIEW
---------
-An applied cryptography and quantum computing research project exploring:
-1. Elliptic Curve Cryptography (secp256k1) vulnerability assessments against 
-   Shor's algorithm and fault-tolerant resource estimation.
-2. Live quantum period-finding execution on real IBM Quantum superconducting 
-   processors (156-qubit Heron r2 architecture).
-3. Qubit-footprint optimization using Beauregard's 1-qubit iterative QFT with 
-   mid-circuit measurement, reset, and classical feed-forward.
-4. Post-quantum hybrid key exchange (NIST FIPS 203 ML-KEM-768 + AEAD) and 
-   circuit cutting across multiple 156-qubit QPUs.
-5. Agentic AI tool-calling integration (Google Gemini / Anthropic SDKs + Qiskit 
-   Runtime) to automate key inspection, QPU job execution, and noise analysis.
+An applied quantum computing and cryptography repository demonstrating **Shor's period-finding algorithm on real IBM Quantum hardware (`ibm_kingston`)**, **Beauregard's 1-qubit iterative QFT circuit compression**, **`secp256k1` fault-tolerant resource estimation**, and **agentic AI orchestration** via Google Gemini.
 
---------------------------------------------------------------------------------
-1. REAL IBM QUANTUM HARDWARE EXECUTION (ibm_kingston — Heron r2)
---------------------------------------------------------------------------------
-- Backend:              ibm_kingston (156 physical qubits, Heron r2, 0.205% median 2Q error)
-- Job ID:               dc878h9h8vic73c8o1m0
-- Algorithm:            Shor's Period-Finding Circuit (N = 15, base a = 7, 12 qubits)
-- Shots:                2,048 (via Qiskit Runtime SamplerV2)
-- Transpiled Depth:     895
+---
 
-Key Hardware Results:
-Despite NISQ-era gate noise and readout errors, the four constructive-interference 
-phase harmonics dominated the QPU output (52.8% of total shots):
-  * 10000000 (phase 1/2):  305 shots
-  * 01000000 (phase 1/4):  277 shots
-  * 00000000 (phase 0):    257 shots
-  * 11000000 (phase 3/4):  243 shots
+## 1. Real IBM Quantum QPU Telemetry (`ibm_kingston`)
 
-Classical continued-fraction post-processing cleanly isolated period r = 4 
-(7^4 ≡ 1 mod 15) and recovered prime factors: 15 = 3 × 5.
+Executed via `QiskitRuntimeService` (`SamplerV2`) on IBM's 156-qubit **Heron r2** superconducting processor:
 
---------------------------------------------------------------------------------
-2. CIRCUIT COMPRESSION: BEAUREGARD'S 1-QUBIT ITERATIVE QFT
---------------------------------------------------------------------------------
-Implemented dynamic quantum circuits (mid-circuit measurement, qubit reset, and 
-classical conditional phase feed-forward via Qiskit `if_test`) to replace the 
-standard 2n-qubit counting register with a single reused physical qubit:
-- Standard Shor QFT:          12 qubits | Transpiled Depth: 895
-- Beauregard Iterative QFT:    5 qubits | Transpiled Depth: 96
-- Impact:                     58% reduction in physical qubits & ~9x shallower depth
+| Parameter | Value |
+| :--- | :--- |
+| **Backend** | `ibm_kingston` (156 physical qubits, Heron r2, 0.205% median 2Q error) |
+| **Job ID** | `dc878h9h8vic73c8o1m0` |
+| **Target & Base** | $N = 15$, $a = 7$ (12 qubits) |
+| **Shots** | `2,048` |
+| **Transpiled Depth** | `895` |
+| **Recovered Period ($r$)** | `4` ($7^4 \equiv 1 \pmod{15}$) |
+| **Factored Result** | **`15 = 3 × 5`** |
 
---------------------------------------------------------------------------------
-3. ELLIPTIC CURVE (secp256k1) QUANTUM FEASIBILITY & POST-QUANTUM MIGRATION
---------------------------------------------------------------------------------
-- Audited X.509/ASN.1 PEM & DER secp256k1 public keys and quantified the hardware 
-  gap between current NISQ processors (156 physical qubits, 0 logical qubits) and 
-  the ~2,330 error-corrected logical qubits (millions of physical qubits) required 
-  to break 256-bit ECDLP via Shor's algorithm.
-- Validated NIST FIPS 203 (ML-KEM-768) post-quantum key encapsulation parameters 
-  (1,184B public key, 1,088B ciphertext, 256-bit shared secret) paired with 96-bit 
-  nonce / 128-bit tag AEAD encryption.
-- Prototyped multi-QPU circuit cutting (`qiskit-addon-cutting`) to partition 
-  260-qubit circuits across two 156-qubit Heron r2 processors (`ibm_kingston` + 
-  `ibm_fez`).
+### Top Measured Bitstrings on `ibm_kingston`
+Despite NISQ hardware decoherence and readout errors, the four ideal phase harmonics captured **52.8% (1,082 / 2,048)** of all shots:
 
---------------------------------------------------------------------------------
-4. AGENTIC AI + QUANTUM ORCHESTRATION PIPELINE
---------------------------------------------------------------------------------
-Built an automated Python tool-calling workflow linking LLM reasoning (`google-genai` 
-/ `anthropic`) with `qiskit-ibm-runtime` and `cryptography`:
-- Automated PEM/DER key parsing and resource estimation.
-- Automated transpilation (`optimization_level=3`), QPU selection, and SamplerV2 
-  job submission.
-- Automated telemetry interpretation comparing ideal statevector interference 
-  against noisy hardware bit-flip distributions.
+| Bitstring | Phase ($s / 2^8$) | Fraction | Counts (out of 2,048) |
+| :--- | :---: | :---: | :---: |
+| `10000000` | $128 / 256$ | $1/2$ | **305** |
+| `01000000` | $64 / 256$ | $1/4$ | **277** |
+| `00000000` | $0 / 256$ | $0$ | **257** |
+| `11000000` | $192 / 256$ | $3/4$ | **243** |
 
---------------------------------------------------------------------------------
-TECH STACK
---------------------------------------------------------------------------------
-Python 3.12 | Qiskit 2.x | Qiskit IBM Runtime (SamplerV2) | Qiskit Aer | 
-Qiskit Addon Cutting | Cryptography (X.509/ASN.1/ECDSA/ML-KEM) | Google GenAI SDK
+---
 
-#QuantumComputing #IBMQuantum #Qiskit #Cryptography #PostQuantumCryptography 
-#CyberSecurity #ArtificialIntelligence #Python #secp256k1 #MLKEM
+## 2. Circuit Compression: Beauregard's 1-Qubit Iterative QFT
 
---------------------------------------------------------------------------------
-5. REPRODUCIBILITY & VIRTUAL ENVIRONMENT (.venv) SETUP
---------------------------------------------------------------------------------
-To reproduce this environment locally on Windows / Linux / macOS:
+Using dynamic circuits (mid-circuit measurement, `reset`, and classical conditional phase feed-forward via Qiskit `if_test`), the $2n$-qubit counting register is replaced by a single reused physical qubit:
 
-1. Create and activate the Python virtual environment (.venv):
-   python -m venv .venv
-   # Windows PowerShell:
-   .\.venv\Scripts\Activate.ps1
-   # Linux / macOS:
-   source .venv/bin/activate
+| Architecture | Script | Total Qubits | Transpiled Depth | Reduction |
+| :--- | :--- | :---: | :---: | :--- |
+| **Standard Shor QFT** | `gemini_ibm_shor.py` | 12 | 895 | Baseline |
+| **Beauregard Iterative QFT** | `beauregard_shor.py` | **5** | **96** | **58% fewer qubits, ~9× shallower** |
 
-2. Install all pinned dependencies:
-   pip install -r requirements.txt
+---
 
-3. Set environment variables and execute:
-   $env:GEMINI_API_KEY="your-gemini-api-key"
-   $env:IBM_QUANTUM_TOKEN="your-ibm-quantum-token"
-   python gemini_ibm_shor.py
-   python beauregard_shor.py
+## 3. Why 256-Bit `secp256k1` Keys Remain Safe Today
 
+* **Audited Key:** 256-bit `secp256k1` uncompressed public key (`public_key.pem` / `public_key.der`).
+* **Resource Gap:** Breaking 256-bit ECDLP via Shor's algorithm requires **~2,330 fault-tolerant logical qubits** (millions of physical qubits with surface-code error correction) and $\sim 1.26 \times 10^{11}$ Toffoli gates—far beyond today's 156-qubit NISQ processors.
+
+---
+
+## 4. Repository Contents
+
+* `gemini_ibm_shor.py` — Agentic AI + IBM Quantum (`SamplerV2`) Shor period-finding & `secp256k1` auditor.
+* `beauregard_shor.py` — 5-qubit dynamic circuit implementation of Beauregard's 1-qubit iterative QFT.
+* `dc878h9h8vic73c8o1m0_results.json` — Raw QPU telemetry and all 2,048 measurement counts from `ibm_kingston`.
+* `dc878h9h8vic73c8o1m0_report.md` & `README.txt` — Detailed execution logs and LinkedIn summary.
+* `public_key.pem` & `public_key.der` — Sample 256-bit `secp256k1` X.509/ASN.1 public key files.
+* `requirements.txt` — Pinned Python `.venv` dependencies.
+
+---
+
+## 5. Quickstart (`.venv` Setup)
+
+```powershell
+# 1. Create and activate virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 2. Install pinned dependencies
+pip install -r requirements.txt
+
+# 3. Set API keys and run
+\$env:GEMINI_API_KEY="your-gemini-api-key"
+\$env:IBM_QUANTUM_TOKEN="your-ibm-quantum-token"
+python gemini_ibm_shor.py
+python beauregard_shor.py
+```
